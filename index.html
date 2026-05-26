@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGPA Flow - Premium Academic Dashboard</title>
+    
+    <!-- Meta Descriptions for SEO -->
+    <meta name="description" content="Calculate and track your SGPA and CGPA semester-wise with our modern, interactive glassmorphism dashboard. Includes grade charts, PDF export, and local storage.">
+    <meta name="keywords" content="CGPA Calculator, SGPA Calculator, GPA tracker, Glassmorphism, Student Dashboard, Grade Chart">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- html2pdf.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsDlCW/VmslWZVoFiCcTch5KB550VOMI3p25C1f5gBH5G1Q01cd19g1gb6Ry1QW7y1Z4d/nO6F77BgpJ4Ea0Eg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Glow Elements (Floating Orbs) -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i data-lucide="graduation-cap" class="logo-icon"></i>
+                    <span>CGPA<span class="highlight">Flow</span></span>
+                </div>
+                <button class="mobile-close-btn" id="mobileCloseBtn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <!-- Semester Navigation Section -->
+            <div class="sidebar-section">
+                <div class="section-title-container">
+                    <h3 class="section-title">Semesters</h3>
+                    <button class="btn-icon-sm" id="addSemesterBtn" title="Add Semester">
+                        <i data-lucide="plus"></i>
+                    </button>
+                </div>
+                <ul class="semester-list" id="semesterList">
+                    <!-- Dynamic semesters list will go here -->
+                </ul>
+            </div>
+
+            <!-- Overall Summary Card -->
+            <div class="overall-summary-card glass-card">
+                <h4 class="card-subtitle">Cumulative Stats</h4>
+                <div class="cgpa-gauge-container">
+                    <svg class="progress-ring" width="120" height="120">
+                        <circle class="progress-ring-circle-bg" stroke="rgba(255, 255, 255, 0.05)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                        <circle class="progress-ring-circle" id="overallCgpaRing" stroke="url(#neonGradient)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                        <!-- Define Gradient for SVG Ring -->
+                        <defs>
+                            <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#a78bfa" />
+                                <stop offset="100%" stop-color="#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="cgpa-value-overlay">
+                        <span class="cgpa-number" id="overallCgpaVal">0.00</span>
+                        <span class="cgpa-label">CGPA</span>
+                    </div>
+                </div>
+
+                <div class="mini-stats-grid">
+                    <div class="mini-stat">
+                        <span class="mini-stat-label">Total Credits</span>
+                        <span class="mini-stat-value" id="overallCreditsVal">0</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="mini-stat">
+                        <span class="mini-stat-label">Grade Points</span>
+                        <span class="mini-stat-value" id="overallPointsVal">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Actions / Controls -->
+            <div class="sidebar-actions">
+                <button class="btn btn-secondary" id="themeToggleBtn">
+                    <i data-lucide="moon" id="themeIcon"></i>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+                <button class="btn btn-primary btn-neon" id="downloadPdfBtn">
+                    <i data-lucide="download"></i>
+                    <span>Download Report</span>
+                </button>
+                <button class="btn btn-danger" id="resetAllBtn">
+                    <i data-lucide="rotate-ccw"></i>
+                    <span>Reset Database</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header glass-panel">
+                <div class="header-left">
+                    <button class="mobile-toggle-btn" id="mobileToggleBtn">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div>
+                        <h1 class="welcome-title">Academic Workspace</h1>
+                        <p class="current-date" id="currentDate">May 26, 2026</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="profile-card">
+                        <div class="avatar">
+                            <i data-lucide="user" class="avatar-icon"></i>
+                        </div>
+                        <div class="profile-info">
+                            <span class="profile-name">Student Portal</span>
+                            <span class="profile-status">Active Term</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Grid Layout -->
+            <div class="dashboard-grid">
+                
+                <!-- Left Main Section: Subject Management -->
+                <div class="dashboard-col-left">
+                    
+                    <!-- active Semester Title Card -->
+                    <div class="semester-header-card glass-panel">
+                        <div class="semester-header-title">
+                            <i data-lucide="folder" class="accent-violet"></i>
+                            <h2 id="activeSemesterTitle">Semester 1</h2>
+                        </div>
+                        <button class="btn-text-danger" id="deleteSemesterBtn">
+                            <i data-lucide="trash-2"></i>
+                            <span>Delete Semester</span>
+                        </button>
+                    </div>
+
+                    <!-- Input Form Card -->
+                    <section class="card glass-panel form-card">
+                        <h3 class="card-title"><i data-lucide="plus-circle"></i> Add Subject</h3>
+                        <form id="addSubjectForm" class="subject-form" novalidate>
+                            <div class="input-group">
+                                <label for="subjectName">Subject Name</label>
+                                <div class="input-wrapper">
+                                    <i data-lucide="book-open" class="input-icon"></i>
+                                    <input type="text" id="subjectName" placeholder="e.g., Data Structures" required autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label for="subjectCredits">Credits</label>
+                                    <div class="input-wrapper">
+                                        <i data-lucide="award" class="input-icon"></i>
+                                        <input type="number" id="subjectCredits" min="1" max="10" placeholder="e.g., 4" required>
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="subjectGrade">Grade</label>
+                                    <div class="input-wrapper">
+                                        <i data-lucide="star" class="input-icon"></i>
+                                        <select id="subjectGrade" required>
+                                            <option value="" disabled selected>Select Grade</option>
+                                            <option value="O">O (10)</option>
+                                            <option value="A+">A+ (9)</option>
+                                            <option value="A">A (8)</option>
+                                            <option value="B+">B+ (7)</option>
+                                            <option value="B">B (6)</option>
+                                            <option value="C">C (5)</option>
+                                            <option value="F">F (0)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-neon btn-block" id="addSubjectBtn">
+                                <i data-lucide="plus"></i> Add to Semester
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- Subjects Table Card -->
+                    <section class="card glass-panel list-card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i data-lucide="list"></i> Course List</h3>
+                            <span class="badge" id="subjectCountBadge">0 Courses</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="subjects-table" id="subjectsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Subject Name</th>
+                                        <th>Credits</th>
+                                        <th>Grade</th>
+                                        <th>Grade Points</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subjectsTableBody">
+                                    <!-- Dynamic rows will go here -->
+                                </tbody>
+                            </table>
+                            
+                            <!-- Empty State -->
+                            <div class="empty-state" id="emptyState">
+                                <i data-lucide="folder-open" class="empty-icon"></i>
+                                <h4>No Subjects Added Yet</h4>
+                                <p>Fill in the form above to add your courses and calculate your SGPA.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Main Section: Analytics & Insights -->
+                <div class="dashboard-col-right">
+                    
+                    <!-- SGPA Analytics Card -->
+                    <section class="card glass-panel stats-card">
+                        <h3 class="card-title"><i data-lucide="trending-up"></i> Semester SGPA</h3>
+                        <div class="sgpa-display-container">
+                            <div class="sgpa-huge-val" id="semesterSgpaVal">0.00</div>
+                            <div class="sgpa-summary">
+                                <span class="label">Term Credits: <strong id="semCreditsVal">0</strong></span>
+                                <span class="label">Term Points: <strong id="semPointsVal">0</strong></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Motivational Card -->
+                    <section class="card glass-panel motivational-card" id="motivationalCard">
+                        <div class="motivation-icon-wrapper">
+                            <i data-lucide="award" class="motivation-icon" id="motivationIcon"></i>
+                        </div>
+                        <div class="motivation-content">
+                            <h3 class="motivation-heading" id="motivationHeading">Let's Get Started!</h3>
+                            <p class="motivation-text" id="motivationText">Add subjects and grades to calculate your scores and see your status.</p>
+                        </div>
+                    </section>
+
+                    <!-- Grade Distribution Pie Chart Card -->
+                    <section class="card glass-panel chart-card">
+                        <h3 class="card-title"><i data-lucide="pie-chart"></i> Grade Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="gradeChart"></canvas>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden Export Report Template for PDF Printing -->
+    <div id="pdfReportTemplate" style="display: none;">
+        <div class="pdf-report">
+            <div class="pdf-header">
+                <h2>CGPA Flow Academic Report Card</h2>
+                <p>Generated on <span class="pdf-date">May 26, 2026</span></p>
+            </div>
+            
+            <div class="pdf-overall-stats">
+                <div class="pdf-stat-box">
+                    <span class="pdf-stat-label">Cumulative CGPA</span>
+                    <span class="pdf-stat-val" id="pdfCgpa">0.00</span>
+                </div>
+                <div class="pdf-stat-box">
+                    <span class="pdf-stat-label">Total Credits</span>
+                    <span class="pdf-stat-val" id="pdfCredits">0</span>
+                </div>
+                <div class="pdf-stat-box">
+                    <span class="pdf-stat-label">Total Grade Points</span>
+                    <span class="pdf-stat-val" id="pdfPoints">0</span>
+                </div>
+            </div>
+
+            <div class="pdf-semesters-section" id="pdfSemestersSection">
+                <!-- Semester details tables will go here -->
+            </div>
+
+            <div class="pdf-footer">
+                <p>Keep pushing boundaries. Excellence is a habit, not an act.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="script.js"></script>
+</body>
+</html>
